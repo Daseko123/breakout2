@@ -1,0 +1,18 @@
+images {
+  image: "/main/graffat/maila.png"
+}
+images {
+  image: "/main/graffat/ball.png"
+}
+images {
+  image: "/builtins/graphics/particle_blob.png"
+}
+images {
+  image: "/main/graffat/palikka.png"
+  pivot_x: 0.510433
+}
+animations {
+  id: "New Animation"
+  playback: PLAYBACK_LOOP_FORWARD
+}
+extrude_borders: 2

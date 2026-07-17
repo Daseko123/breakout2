@@ -1,0 +1,121 @@
+go.property("speed", 400)
+
+function init(self)
+	math.randomseed(os.time())
+	self.dir = vmath.vector3(0, 1, 0)
+	self.last_printed_x = 0
+	self.score = 0
+	self.hit_this_frame = false
+	self.launched = false
+
+	msg.post(".", "acquire_input_focus")
+
+	pcall(function()
+		label.set_text("/score#label", "Score: 0")
+	end)
+end
+
+function update(self, dt)
+	self.hit_this_frame = false
+
+	local mailapos = go.get_position("maila")
+
+	if not self.launched then
+		local pos = vmath.vector3(mailapos.x, mailapos.y + 30, 1)
+		go.set_position(pos)
+		return
+	end
+
+	local pos = go.get_position()
+	pos = pos + self.dir * self.speed * dt
+
+	if pos.x < 15 then
+		pos.x = 15
+		self.dir.x = -self.dir.x
+	elseif pos.x > 945 then
+		pos.x = 945
+		self.dir.x = -self.dir.x
+	end
+
+	if pos.y > 625 then
+		pos.y = 625
+		self.dir.y = -self.dir.y
+	elseif pos.y < 20 then
+		self.launched = false
+		msg.post("life", "lose_life")
+	else
+		go.set_position(pos)
+	end
+
+	local current_x = math.floor(mailapos.x)
+	if current_x ~= self.last_printed_x then
+		print("MAILAPOSITION", current_x)
+		self.last_printed_x = current_x
+	end
+
+	local half_w = 64
+	local half_h = 16
+	local p_half_w = 15
+	local p_half_h = 15
+	local overlap_x = half_w + p_half_w
+	local overlap_y = half_h + p_half_h
+
+	if pos.x - mailapos.x < overlap_x and pos.x - mailapos.x > -overlap_x then
+		if pos.y - mailapos.y < overlap_y and pos.y - mailapos.y > -overlap_y then
+			if self.dir.y < 0 then
+				local hit_offset = (pos.x - mailapos.x) / half_w
+				if hit_offset > 1 then hit_offset = 1 elseif hit_offset < -1 then hit_offset = -1 end
+
+				self.dir.x = hit_offset * 1.5
+				self.dir.y = 1.0
+				self.dir = vmath.normalize(self.dir)
+
+				pos.y = mailapos.y + overlap_y
+				go.set_position(pos)
+				print("hit")
+			end
+		end
+	end
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("bounce_up") or message_id == hash("bounce_down") then
+		self.score = self.score + 10
+		pcall(function()
+			label.set_text("/score#label", "Score: " .. self.score)
+		end)
+
+		if self.hit_this_frame then
+			return
+		end
+
+		self.hit_this_frame = true
+
+		if message_id == hash("bounce_up") and self.dir.y < 0 then
+			self.dir.y = -self.dir.y
+		elseif message_id == hash("bounce_down") and self.dir.y > 0 then
+			self.dir.y = -self.dir.y
+		end
+	elseif message_id == hash("reset_ball") then
+		self.launched = false
+	elseif message_id == hash("game_over") then
+		self.score = 0
+		self.launched = false
+		pcall(function()
+			label.set_text("/score#label", "Score: 0")
+		end)
+		msg.post("life", "reset_lives")
+		pcall(function()
+			msg.post("main:/manage", "reset_game")
+		end)
+	end
+end
+
+function on_input(self, action_id, action)
+	if action_id == hash("space") and action.pressed and not self.launched then
+		local random_x = (math.random() * 2.0) - 1.0
+		self.dir = vmath.vector3(random_x, 1.0, 0)
+		self.dir = vmath.normalize(self.dir)
+		self.launched = true
+	end
+end

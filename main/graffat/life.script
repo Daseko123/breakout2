@@ -1,0 +1,53 @@
+function init(self)
+	self.lives = 6
+	self.blink_timer = nil
+	self.show_text = false
+
+	pcall(function()
+		label.set_text("#label", "Lives: 6")
+		label.set_text("#game_over", "")
+	end)
+end
+
+local function toggle_blink(self)
+	self.show_text = not self.show_text
+	pcall(function()
+		if self.show_text then
+			label.set_text("#game_over", "GAME OVER!")
+		else
+			label.set_text("#game_over", "")
+		end
+	end)
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("lose_life") then
+		self.lives = self.lives - 1
+		pcall(function()
+			label.set_text("#label", "Lives: " .. tostring(self.lives))
+		end)
+
+		if self.lives <= 0 then
+			msg.post("pallo", "game_over")
+
+			if not self.blink_timer then
+				self.show_text = true
+				pcall(function()
+					label.set_text("#game_over", "GAME OVER!")
+				end)
+				self.blink_timer = timer.delay(0.5, true, toggle_blink)
+			end
+		end
+	elseif message_id == hash("reset_lives") then
+		self.lives = 6
+		pcall(function()
+			label.set_text("#label", "Lives: 6")
+			label.set_text("#game_over", "")
+		end)
+
+		if self.blink_timer then
+			timer.cancel(self.blink_timer)
+			self.blink_timer = nil
+		end
+	end
+end

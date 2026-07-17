@@ -1,0 +1,12 @@
+function init(self)
+	_G.score = 0
+	pcall(function()
+		label.set_text("#label", "Score: 0")
+	end)
+end
+
+function update(self, dt)
+	pcall(function()
+		label.set_text("#label", "Score: " .. tostring(_G.score or 0))
+	end)
+end

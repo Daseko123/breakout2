@@ -1,0 +1,101 @@
+name: "main"
+instances {
+  id: "maila"
+  prototype: "/main/maila.go"
+  position {
+    x: 1.0
+    y: 2.0
+  }
+}
+instances {
+  id: "pallo"
+  prototype: "/main/ball.go"
+  position {
+    x: 20.0
+    y: -195.0
+  }
+  scale3 {
+    x: -0.038016
+    y: -0.038016
+    z: -0.038016
+  }
+}
+instances {
+  id: "manager"
+  prototype: "/main/manager.go"
+}
+instances {
+  id: "palikka"
+  prototype: "/main/palikka.go"
+  position {
+    x: -464.0
+    y: 15.0
+  }
+  scale3 {
+    x: -2.89008
+    y: -2.89008
+    z: -2.89008
+  }
+}
+scale_along_z: 0
+embedded_instances {
+  id: "score"
+  data: "embedded_components {\n"
+  "  id: \"label\"\n"
+  "  type: \"label\"\n"
+  "  data: \"size {\\n"
+  "  x: 128.0\\n"
+  "  y: 32.0\\n"
+  "}\\n"
+  "text: \\\"Score:\\\"\\n"
+  "font: \\\"/builtins/fonts/default.font\\\"\\n"
+  "material: \\\"/builtins/fonts/label-df.material\\\"\\n"
+  "\"\n"
+  "  position {\n"
+  "    x: 234.0\n"
+  "    y: 109.0\n"
+  "  }\n"
+  "  scale {\n"
+  "    x: 2.5681\n"
+  "    y: 2.828287\n"
+  "  }\n"
+  "}\n"
+  ""
+  position {
+    x: -125.0
+    y: 511.0
+  }
+}
+embedded_instances {
+  id: "life"
+  data: "components {\n"
+  "  id: \"life\"\n"
+  "  component: \"/main/graffat/life.script\"\n"
+  "}\n"
+  "embedded_components {\n"
+  "  id: \"label\"\n"
+  "  type: \"label\"\n"
+  "  data: \"size {\\n"
+  "  x: 128.0\\n"
+  "  y: 32.0\\n"
+  "}\\n"
+  "text: \\\"Life:\\\"\\n"
+  "font: \\\"/builtins/fonts/default.font\\\"\\n"
+  "material: \\\"/builtins/fonts/label-df.material\\\"\\n"
+  "\"\n"
+  "  position {\n"
+  "    x: 563.0\n"
+  "    y: 456.0\n"
+  "  }\n"
+  "}\n"
+  ""
+  position {
+    x: -892.0
+    y: -519.0
+  }
+  scale3 {
+    x: 2.499661
+    y: 2.499661
+    z: 2.499661
+  }
+}

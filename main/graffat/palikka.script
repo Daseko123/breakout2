@@ -1,0 +1,46 @@
+function init(self)
+	self.half_w = 31
+	self.half_h = 10
+end
+
+function update(self, dt)
+	local my_pos = go.get_position()
+
+	local pallo_pos = nil
+	pcall(function()
+		pallo_pos = go.get_position("pallo")
+	end)
+
+	if pallo_pos then
+		local p_half_w = 15
+		local p_half_h = 15
+
+		local overlap_x = self.half_w + p_half_w
+		local overlap_y = self.half_h + p_half_h
+
+		local diff_x = pallo_pos.x - my_pos.x
+		local diff_y = pallo_pos.y - my_pos.y
+
+		local blue = vmath.vector4(0, 0, 1, 1)
+		local p1 = vmath.vector3(my_pos.x - self.half_w, my_pos.y - self.half_h, 1)
+		local p2 = vmath.vector3(my_pos.x + self.half_w, my_pos.y - self.half_h, 1)
+		local p3 = vmath.vector3(my_pos.x + self.half_w, my_pos.y + self.half_h, 1)
+		local p4 = vmath.vector3(my_pos.x - self.half_w, my_pos.y + self.half_h, 1)
+
+		if math.abs(diff_x) < overlap_x and math.abs(diff_y) < overlap_y then
+			local pallo_hit = false
+			pcall(function()
+				pallo_hit = go.get("pallo#ball", "hit_this_frame")
+			end)
+
+			if not pallo_hit then
+				if diff_y > 0 then
+					msg.post("pallo", "bounce_up")
+				else
+					msg.post("pallo", "bounce_down")
+				end
+				go.delete()
+			end
+		end
+	end
+end
